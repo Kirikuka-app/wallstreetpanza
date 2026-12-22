@@ -319,6 +319,8 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1366, "height": 900})
+        page.on("response", lambda r: "investopedia.com" in r.url and r.request.resource_type == "document"
+                and print("HTTP", r.status, r.url.split("?")[0], r.headers.get("server", "")))
         try:
             login(page)
             read = {name: read_portfolio(page, pid) for name, pid in TEAMS.items()}
@@ -328,6 +330,9 @@ def main():
             try:
                 body = page.inner_text("body")
                 print("TEXTO:", re.sub(r"\s+", " ", body)[:1500])
+                html = page.content()
+                print("TITULO:", page.title(), "| HTML bytes:", len(html))
+                print("HTML:", re.sub(r"\s+", " ", html)[:800])
             except Exception as e2:
                 print("sin texto", e2)
             raise

@@ -1,0 +1,1191 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Wall Street Panza</title><link rel="icon" href="logo/liga.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Wall Street Panza"><meta name="theme-color" content="#060b18">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a friends' football-style league, screenshot for WhatsApp
+   IDEA the TV standings graphic: crests, PJ/W/L, form guide, leader green, last red
+   PICTURE the standings card itself, phone-sized so one screenshot holds it all
+   COLOUR night navy board, white ink, pitch green leader, red last, gold for MVP
+   TYPE Barlow Condensed for figures and names + Barlow for small text
+   LAYOUT one centred card (max 560px): header band, table, MVP strip, legend */
+:root{color-scheme:dark;--bg:#060b18;--board:#0d1630;--band:#13204a;--row:#111c3d;--row2:#0f1936;--ink:#f3f6ff;--mute:#94a0c4;--line:#1f2c57;--win:#16c172;--lose:#ef3e4a;--gold:#ffc83d;--draw:#5a6690}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{padding-block:20px 28px;padding-left:max(3vw,12px,env(safe-area-inset-left,0px));padding-right:max(3vw,12px,env(safe-area-inset-right,0px))}
+.card{max-width:560px;margin:0 auto;background:var(--board);border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.head{background:linear-gradient(135deg,#1a2c6b,#0f1a40);padding:18px 18px 14px;position:relative;overflow:hidden}
+.head svg.candles{position:absolute;right:8px;top:6px;width:210px;height:104px;opacity:.24}
+.comp{font:600 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;color:var(--gold)}
+h1{font:800 34px/1 "Barlow Condensed",sans-serif;margin:6px 0 8px;letter-spacing:-.01em}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#c6cfee}
+.meta b{color:var(--ink);font-weight:600}
+.live{display:inline-flex;align-items:center;gap:6px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--win);box-shadow:0 0 0 3px rgba(22,193,114,.25)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+col.c-pos{width:36px}col.c-n{width:22px}col.c-rr{width:28px}col.c-day{width:62px}col.c-val{width:86px}
+th{font:600 12px/1 "Barlow Condensed",sans-serif;color:var(--mute);text-align:center;padding:10px 2px 8px;border-bottom:1px solid var(--line)}
+th.l{text-align:left}
+th.th-w{color:var(--win)}th.th-l{color:var(--lose)}
+td{padding:9px 2px;text-align:center;font:600 17px/1 "Barlow Condensed",sans-serif;border-bottom:1px solid var(--line)}
+tr:nth-child(even) td{background:var(--row2)}
+td.pos{width:40px;padding:0}
+.pos span{display:grid;place-items:center;width:28px;height:28px;margin:0 auto;border-radius:7px;background:var(--draw);font:800 18px/1 "Barlow Condensed",sans-serif;color:#fff}
+tr.win .pos span{background:var(--win)}
+tr.lose .pos span{background:var(--lose)}
+tr.win td{background:rgba(22,193,114,.10)!important}
+tr.lose td{background:rgba(239,62,74,.10)!important}
+td.team{text-align:left;padding-right:6px}
+.tm{display:flex;align-items:center;gap:9px}
+.tm>div{min-width:0;overflow:hidden}
+.tm svg,.tm img{width:40px;height:48px;flex:none;object-fit:contain}
+.nm{font:700 18px/1.05 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm.long{font-size:13px;overflow-wrap:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.us{font:500 12px/1.2 Barlow,sans-serif;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.form{display:flex;gap:3px;margin-top:4px}
+.form i{width:15px;height:15px;border-radius:50%;display:grid;place-items:center;font:700 10px/1 Barlow,sans-serif;font-style:normal;color:#fff}
+.f-g{background:var(--win)}.f-l{background:var(--lose)}.f-x{background:#2c375e}.f-e{background:var(--draw)}.f-p{background:#e6eaf5}
+td.n{color:#d9e0f7}
+td.day{text-align:right;padding-right:6px;font:700 17px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+td.day.win-day{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+td.val{text-align:right;padding-right:12px;white-space:nowrap}
+.val b{display:block;font:700 19px/1 "Barlow Condensed",sans-serif}
+.val small{display:block;font:600 14px/1.2 "Barlow Condensed",sans-serif;margin-top:3px}
+.up{color:var(--win)}.down{color:var(--lose)}.flat{color:var(--mute)}
+.mv{display:block;font:700 13px/1.2 "Barlow Condensed",sans-serif;margin-top:3px;letter-spacing:.02em}
+.mv.same{color:#c9d0e6;font-size:16px}
+tr.empty td{color:var(--mute)}
+.best{font:500 12px/1.2 Barlow,sans-serif;color:var(--mute);margin-top:3px}
+.best b{color:var(--ink);font-weight:600}
+.best span{white-space:nowrap}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.strip div{padding:12px 10px;border-right:1px solid var(--line)}
+.strip div:last-child{border-right:0}
+.strip span{display:block;font:600 11px/1 "Barlow Condensed",sans-serif;color:var(--mute);letter-spacing:.04em}
+.strip b{display:block;font:700 18px/1.1 "Barlow Condensed",sans-serif;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip em{font:500 12px/1.2 Barlow,sans-serif;font-style:normal;color:var(--mute)}
+.strip .mvp b{color:var(--gold)}
+.legend{padding:10px 14px 14px;font-size:12px;color:var(--mute);border-top:1px solid var(--line);line-height:1.5}
+@media(max-width:400px){.nm{font-size:16px}.tm svg,.tm img{width:34px;height:41px}td.n{font-size:16px}col.c-n{width:19px}col.c-rr{width:24px}col.c-day{width:54px}col.c-val{width:78px}td.day{font-size:15px}td.val{padding-right:8px}h1{font-size:30px}}
+</style>
+
+
+<style>
+/* tabs + extra sections */
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;justify-content:safe center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:10px max(3vw,10px);background:rgba(6,11,24,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tabs a{flex:none;font:700 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;color:#c6cfee;text-decoration:none;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#0d1630;white-space:nowrap}
+.tabs a.nlogo{padding:0;border:0;background:none;display:grid;place-items:center}.tabs a.nlogo img{width:36px;height:36px;border-radius:50%;display:block}.tabs a.on{background:var(--gold);color:#1a1200;border-color:var(--gold)}
+.tab{display:none}.tab.on{display:block}
+.pg{max-width:1100px;margin:0 auto;padding:20px max(3vw,12px) 32px}
+.pg h2{font:800 clamp(30px,6vw,44px)/1 "Barlow Condensed",sans-serif;text-align:center;margin:4px 0 6px}
+.pg h2 span{color:var(--gold)}
+.kick2{font:600 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;color:var(--gold);text-align:center}
+.sub2{text-align:center;color:var(--mute);font-size:14px;margin-bottom:6px}
+.sec2{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line);font:700 14px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.1em;color:var(--gold);text-transform:uppercase}
+.sec2 em{font-style:normal;color:var(--mute);font-weight:600;letter-spacing:.04em}
+.stage{display:flex;justify-content:center;align-items:flex-end;flex-wrap:wrap;gap:18px 26px;background:radial-gradient(ellipse at 50% 30%,rgba(60,85,180,.35),transparent 70%)}
+.tr{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+.tr img{display:block;width:auto;max-width:100%;filter:drop-shadow(0 16px 18px rgba(0,0,0,.6));position:relative;z-index:1}
+.tr::before{content:"";position:absolute;left:-10%;right:-10%;top:10%;bottom:30%;background:radial-gradient(ellipse,rgba(255,215,120,.2),transparent 65%)}
+.tr .fl{width:80%;height:14px;margin-top:-4px;background:radial-gradient(ellipse at 50% 0%,rgba(0,0,0,.6),transparent 70%)}
+.tr b{font:800 19px/1.1 "Barlow Condensed",sans-serif;margin-top:6px}
+.tr.big b{font-size:24px;color:var(--gold)}
+.tr small{font-size:13px;color:var(--mute);margin-top:2px}
+.tr i{font-style:normal;margin-top:6px;font:600 11px/1 Barlow,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(255,200,61,.45);border-radius:20px;padding:3px 10px}
+.t-big img{height:min(440px,70vw)}.t-med img{height:min(270px,46vw)}.t-sm img{height:min(200px,36vw)}
+.sums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:26px}
+.sums div{background:#0a1128;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.sums b{display:block;font:800 30px/1 "Barlow Condensed",sans-serif;color:var(--gold)}
+.sums span{font-size:13px;color:var(--mute)}
+/* sala */
+#tab-sala{background:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 160px),radial-gradient(ellipse at 50% 0%,rgba(255,200,130,.16),transparent 55%),linear-gradient(180deg,#2b1d14,#120b06);min-height:100vh}
+#tab-sala h2,#tab-sala .kick2{color:#fbf3e4}#tab-sala .kick2{color:#e9c46a}#tab-sala h2 span{color:#e9c46a}
+.cabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:34px 28px;margin-top:22px}
+.cab{filter:drop-shadow(0 22px 26px rgba(0,0,0,.65))}
+.frame{border-radius:10px 10px 6px 6px;padding:0 14px;background:repeating-linear-gradient(92deg,rgba(0,0,0,.10) 0 3px,rgba(255,255,255,.03) 3px 5px,transparent 5px 11px),linear-gradient(90deg,#3d2311,#6a3f1f 18%,#7b4a25 50%,#6a3f1f 82%,#3d2311)}
+.crown{height:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-bottom:4px solid #2a170a;position:relative}
+.crown::before{content:"";position:absolute;left:-14px;right:-14px;top:-8px;height:12px;border-radius:8px 8px 0 0;background:linear-gradient(#8a5a30,#5a3418)}
+.crown img{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.gold{font:800 17px/1 "Barlow Condensed",sans-serif;letter-spacing:.05em;padding:4px 14px;border-radius:4px;background:linear-gradient(#f3d98b,#c4973c 55%,#9b7224);color:#2b1806;box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+.inner{position:relative;height:380px;overflow:hidden;background:radial-gradient(ellipse at 50% -5%,rgba(255,236,200,.38),transparent 45%),linear-gradient(180deg,#3a0f14,#26080c 60%,#1a0508);box-shadow:inset 0 0 50px rgba(0,0,0,.85),inset 10px 0 18px rgba(0,0,0,.6),inset -10px 0 18px rgba(0,0,0,.6)}
+.led{position:absolute;top:0;left:10%;right:10%;height:4px;background:#fff4d6;box-shadow:0 0 18px 6px rgba(255,236,190,.55);border-radius:2px}
+.shelf{position:absolute;left:0;right:0;height:9px;background:linear-gradient(180deg,rgba(220,240,255,.55),rgba(140,180,210,.25) 60%,rgba(60,90,110,.4));border-top:1px solid rgba(255,255,255,.7);z-index:1}
+.shelf::after{content:"";position:absolute;left:4%;right:4%;top:9px;height:22px;background:radial-gradient(ellipse at 50% 0%,rgba(0,0,0,.55),transparent 70%)}
+.row{position:absolute;left:6%;right:6%;height:104px;display:flex;justify-content:center;align-items:flex-end;gap:6px;z-index:2}
+.row img{max-height:100px;max-width:31%;object-fit:contain;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
+.glass{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(112deg,transparent 0 22%,rgba(255,255,255,.10) 22% 25%,transparent 25% 40%,rgba(255,255,255,.06) 40% 41.5%,transparent 41.5%)}
+.mull{position:absolute;top:0;bottom:0;left:50%;width:4px;transform:translateX(-50%);z-index:4;background:linear-gradient(90deg,#3d2311,#7b4a25,#3d2311)}
+.knob{position:absolute;top:50%;width:6px;height:28px;border-radius:3px;z-index:4;background:linear-gradient(#f3d98b,#9b7224)}
+.cbase{height:54px;border-top:4px solid #2a170a;display:flex;align-items:center;justify-content:center}
+.cbase .gold{font-size:13px;letter-spacing:.1em}
+.feet{display:flex;justify-content:space-between;padding:0 22px}.feet i{width:30px;height:12px;border-radius:0 0 6px 6px;background:linear-gradient(#5a3418,#2a170a)}
+/* records */
+.rec{max-width:760px;margin:18px auto 0;background:var(--board);border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.rec table{table-layout:auto}
+.rec th{text-align:left;padding:12px 14px}.rec th:last-child{text-align:right}
+.rec td{text-align:left;padding:12px 14px;font:600 17px/1.2 Barlow,sans-serif}
+.rec td.k{font-weight:600;color:#dfe6ff}
+.rec td.who{font-weight:700}
+.rec .who span{display:inline-flex;align-items:center;gap:8px;margin:2px 10px 2px 0;white-space:nowrap}
+.rec .who img{width:34px;height:34px;object-fit:contain}
+.rec td.v{text-align:right;font:800 19px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.rec td.v em{display:block;font:500 12px/1.3 Barlow,sans-serif;font-style:normal;color:var(--mute)}
+.rec tr.hl td{background:rgba(255,200,61,.12)!important}
+.rec tr.hl td.k{box-shadow:inset 5px 0 0 var(--gold)}
+.rec tr.hl td.k span{background:linear-gradient(transparent 58%,rgba(255,200,61,.7) 58%);padding:0 3px;color:#fff}
+.rec tr.hl td.k::before{content:"★ ";color:var(--gold)}
+.rec .note{padding:12px 14px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:560px){.rec td{padding:10px 8px;font-size:15px}.rec .who img{width:26px;height:26px}.rec td.v{font-size:17px}}
+</style>
+
+<style>
+/* inicio */
+.hero{position:relative;overflow:hidden;text-align:center;padding:34px max(4vw,14px) 28px}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,200,61,.22),transparent 55%),radial-gradient(ellipse at 50% 100%,rgba(40,70,170,.45),transparent 60%);pointer-events:none}
+.hero>*{position:relative}
+.logo{width:min(280px,66vw);aspect-ratio:1;margin:0 auto 10px;display:grid;place-items:center;filter:drop-shadow(0 10px 30px rgba(255,200,61,.25))}
+.logo img{width:100%;height:100%;object-fit:contain;border-radius:50%;box-shadow:0 0 0 3px rgba(255,200,61,.35),0 0 60px rgba(255,200,61,.25)}
+.logo .emb{display:none;width:100%;height:100%}
+.logo.nologo .emb{display:block}
+.h-kick{font:700 14px/1 "Barlow Condensed",sans-serif;letter-spacing:.16em;color:var(--gold)}
+.h-title{font:800 clamp(42px,10vw,78px)/.95 "Barlow Condensed",sans-serif;margin:10px 0 10px;letter-spacing:-.01em;text-transform:uppercase}
+.h-title span{color:var(--gold)}
+.h-sub{max-width:560px;margin:0 auto;color:#c6cfee;font-size:16px}
+.chips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.chips span{font:600 14px/1 Barlow,sans-serif;padding:8px 12px;border-radius:999px;background:#0d1630;border:1px solid var(--line);color:#dfe6ff}
+.chips b{color:var(--gold)}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:24px auto 6px;max-width:520px}
+.pd{flex:1;display:flex;flex-direction:column;align-items:center}
+.pd img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.pd .nm2{font:700 16px/1.1 "Barlow Condensed",sans-serif;margin:4px 0 2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd small{font:600 13px/1 "Barlow Condensed",sans-serif;color:var(--mute)}
+.pd .blk{width:100%;margin-top:8px;border-radius:10px 10px 0 0;display:grid;place-items:start center;padding-top:8px;font:800 30px/1 "Barlow Condensed",sans-serif;color:#1a1200}
+.p1 .blk{height:96px;background:linear-gradient(#ffe08a,#c8961f)}.p2 .blk{height:70px;background:linear-gradient(#eef1f8,#9aa3b8)}.p3 .blk{height:52px;background:linear-gradient(#f0b98a,#9c5f2c)}
+.p1 img{width:80px;height:80px}
+.cta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{font:700 16px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-decoration:none;padding:13px 20px;border-radius:999px;background:var(--gold);color:#1a1200}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.marq{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin-top:26px;opacity:.9}
+.marq img{width:44px;height:44px;object-fit:contain}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.rules div{background:var(--board);border:1px solid var(--line);border-radius:14px;padding:14px}
+.rules b{display:block;font:800 22px/1 "Barlow Condensed",sans-serif;color:var(--gold);margin-bottom:6px}
+.rules b.w{color:var(--win)}.rules b.l{color:var(--lose)}
+.rules span{font-size:14px;color:#c6cfee}
+/* ficha desplegable */
+tr.clk{cursor:pointer}
+tr.clk:hover td{filter:brightness(1.15)}
+tr.clk.open td{background:#16234d!important}
+tr.det td{padding:0;background:#0a1128!important;text-align:left;font:inherit}
+.fx{padding:14px 12px 16px;animation:fx .25s ease}
+@keyframes fx{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.fx h4{font:700 12px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;color:var(--gold);margin:14px 0 8px;text-transform:uppercase}
+.fx h4:first-child{margin-top:0}
+.chart{width:100%;height:auto;display:block}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.stats div{background:var(--board);border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center}
+.stats b{display:block;font:800 19px/1 "Barlow Condensed",sans-serif}
+.stats span{display:block;font:500 11px/1.2 Barlow,sans-serif;color:var(--mute);margin-top:4px}
+.hold{width:100%;border-collapse:collapse;table-layout:auto}
+.hold th{font:600 11px/1 "Barlow Condensed",sans-serif;color:var(--mute);text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.hold th:first-child,.hold td:first-child{text-align:left}
+.hold td{font:600 14px/1.2 Barlow,sans-serif;text-align:right;padding:7px 4px;border-bottom:1px solid var(--line);background:transparent!important}
+.hold td small{display:block;color:var(--mute);font-size:11px;font-weight:500}
+.wbar{height:4px;border-radius:2px;background:var(--gold);margin-top:3px}
+.tro-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.tro-row img{height:64px}
+.tro-row .none{font-size:13px;color:var(--mute)}
+.hint{text-align:center;font-size:12px;color:var(--mute);margin:10px 0 0}
+@media(max-width:420px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.nm{font-size:15px!important;letter-spacing:-.01em}.tm{gap:6px}.tm svg,.tm img{width:30px!important;height:36px!important}col.c-n{width:16px!important}col.c-rr{width:18px!important}td.n{font-size:14px!important}col.c-pos{width:30px!important}.pos span{width:24px!important;height:24px!important;font-size:15px!important}}
+/* torneo */
+.br{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:center;margin-top:20px}
+.bc{display:flex;flex-direction:column;justify-content:space-around;gap:26px;min-height:340px}
+.bt{font:700 11px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;color:var(--mute);text-align:center;margin-bottom:6px;text-transform:uppercase}
+.bt b{color:var(--gold)}
+.mt{background:var(--board);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.mt div{display:flex;align-items:center;gap:6px;padding:7px 8px;font:700 15px/1.1 "Barlow Condensed",sans-serif;min-height:38px}
+.mt div+div{border-top:1px solid var(--line)}
+.mt img{width:26px;height:26px;object-fit:contain;flex:none}
+.mt .sd{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;background:#2b3a75;font-size:12px;flex:none}
+.mt .tbd{color:var(--mute);font-weight:600;font-style:italic}
+.mt.rep{border:1px dashed var(--gold)}.mt.fin{border:2px solid var(--gold);box-shadow:0 0 24px rgba(255,200,61,.2)}
+.cup{width:70px;margin:0 auto 6px;display:block}
+.brnote{margin-top:18px;font-size:13px;color:#c6cfee;background:var(--board);border:1px solid var(--line);border-radius:12px;padding:12px 14px;line-height:1.6}
+.brnote b{color:var(--ink)}
+@media(max-width:760px){.br{grid-template-columns:1fr 1fr}.bc{min-height:0}.bc.cfin{grid-column:1/-1;order:5}.bc.l1{order:1}.bc.r1{order:2}.bc.l2{order:3}.bc.r2{order:4}}
+</style>
+
+<style>
+.evo-mode{display:flex;justify-content:center;gap:6px;margin:14px 0 10px}
+.evo-mode button{font:700 14px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;color:#c6cfee;background:#0d1630;border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+.evo-mode button.on{background:var(--gold);color:#1a1200;border-color:var(--gold)}
+.evo-box{position:relative;background:var(--board);border:1px solid var(--line);border-radius:16px;padding:8px 4px 4px;touch-action:pan-y}
+.evo{width:100%;height:auto;display:block}
+.evo-tip{position:absolute;top:8px;pointer-events:none;background:rgba(6,11,24,.95);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:600 13px/1.35 Barlow,sans-serif;min-width:150px;display:none;z-index:2}
+.evo-tip.nar{position:static;margin:8px 6px 4px}
+.evo-tip b{display:block;font:700 13px/1.2 "Barlow Condensed",sans-serif;color:var(--gold);margin-bottom:4px;letter-spacing:.06em}
+.evo-tip div{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.evo-tip i{width:9px;height:9px;border-radius:50%;flex:none}
+.evo-tip span{flex:1}
+.evo-leg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.evo-leg button{display:flex;align-items:center;gap:6px;font:700 15px/1 "Barlow Condensed",sans-serif;color:var(--ink);background:#0d1630;border:2px solid var(--c);border-radius:999px;padding:4px 10px 4px 4px;cursor:pointer}
+.evo-leg button img{width:26px;height:26px;object-fit:contain}
+.evo-leg button.off{opacity:.35;border-style:dashed}
+</style>
+
+<style>
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;margin-top:16px}
+.pc{background:var(--board);border:1px solid var(--line);border-radius:16px;padding:14px 14px 10px}
+.pc.main{border-color:var(--gold);box-shadow:0 0 24px rgba(255,200,61,.15)}
+.pc h3{display:flex;align-items:center;gap:10px;font:800 21px/1.1 "Barlow Condensed",sans-serif;margin-bottom:2px}
+.pc h3 img{height:44px;width:44px;object-fit:contain}
+.pc h3 small{display:block;font:500 12px/1.3 Barlow,sans-serif;color:var(--mute)}
+.pr{display:grid;grid-template-columns:30px 1fr 52px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.pr:last-child{border-bottom:0}
+.pr img{width:30px;height:30px;object-fit:contain}
+.pr .bn{font:700 15px/1 "Barlow Condensed",sans-serif}
+.pr .bar{height:8px;border-radius:4px;background:#1a2550;margin-top:5px;overflow:hidden}
+.pr .bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#c8961f,#ffe08a)}
+.pr .pv{text-align:right;font:800 20px/1 "Barlow Condensed",sans-serif}
+.pr.top .pv{color:var(--gold)}
+.pprof{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:10px}
+.pp{display:flex;gap:10px;align-items:center;background:var(--board);border:1px solid var(--line);border-radius:12px;padding:10px}
+.pp img{width:40px;height:40px;object-fit:contain}
+.pp>div:nth-child(2){flex:1;min-width:0}.pp b{font:800 16px/1 "Barlow Condensed",sans-serif}.pp b em{display:block;font-style:normal;color:var(--gold);font-size:14px;margin-top:2px}
+.pp span{display:block;font-size:12px;color:#c6cfee;margin-top:3px}
+.pp .vv{flex:none;white-space:nowrap;margin-left:auto;text-align:right;font:800 18px/1 "Barlow Condensed",sans-serif}.pp .vv small{display:block;font:500 10px/1.2 Barlow,sans-serif;color:var(--mute)}
+</style>
+<nav class="tabs" id="tabs"><a href="#inicio" class="nlogo" aria-label="Inicio"><img src="logo/liga.png" alt=""></a><a href="#inicio" data-t="ini">Inicio</a><a href="#clasificacion" data-t="clas">Clasificación</a><a href="#evolucion" data-t="evo">Evolución</a><a href="#probabilidades" data-t="pro">Probabilidades</a><a href="#torneo" data-t="tor">Torneo Navidad</a><a href="#trofeos" data-t="trof">Trofeos</a><a href="#sala" data-t="sala">Sala de trofeos</a><a href="#records" data-t="rec">Récords</a></nav>
+<section class="tab" id="tab-ini">
+ <div class="hero">
+  <div class="hero-bg"></div>
+  <div class="logo" id="logo"><img src="logo/liga.png" alt="The Wall Street Panza" onerror="this.parentNode.classList.add('nologo');this.remove()">
+   <svg class="emb" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b5"/><stop offset=".45" stop-color="#ffc83d"/><stop offset="1" stop-color="#9a6a12"/></linearGradient></defs>
+    <circle cx="100" cy="100" r="94" fill="#0d1630" stroke="url(#eg)" stroke-width="6"/><circle cx="100" cy="100" r="82" fill="none" stroke="url(#eg)" stroke-width="1.5" stroke-dasharray="3 5"/>
+    <g fill="url(#eg)"><rect x="58" y="96" width="12" height="34" rx="2"/><rect x="63" y="88" width="2" height="50"/><rect x="80" y="84" width="12" height="40" rx="2"/><rect x="85" y="74" width="2" height="58"/><rect x="102" y="70" width="12" height="44" rx="2"/><rect x="107" y="62" width="2" height="60"/><rect x="124" y="56" width="12" height="48" rx="2"/><rect x="129" y="46" width="2" height="66"/></g>
+    <text x="100" y="160" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="26" fill="url(#eg)" letter-spacing="2">TWSP</text></svg></div>
+  <div class="h-kick">LIGA DE BOLSA · 1.ª EDICIÓN 2026–27</div>
+  <h1 class="h-title">The Wall Street <span>Panza</span></h1>
+  <p class="h-sub">Seis carteras de 100.000 $ en el simulador de Investopedia. Cada día de bolsa es una jornada; gana quien más rentabilidad saque.</p>
+  <div class="chips" id="chips"></div>
+  <div class="podium" id="podium"></div>
+  <div class="cta"><a href="#clasificacion" class="btn">Ver clasificación</a><a href="#torneo" class="btn ghost">Torneo de Navidad</a></div>
+  <div class="marq" id="marq"></div>
+ </div>
+ <div class="pg">
+  <div class="sec2">Cómo funciona</div>
+  <div class="rules">
+   <div><b>Jornada</b><span>Cada día de bolsa de Nueva York. La clasificación se actualiza con el cierre de Wall Street.</span></div>
+   <div><b class="w">W</b><span>La gana quien más rentabilidad saque ese día, aunque sea 0 % o negativa.</span></div>
+   <div><b class="l">L</b><span>La pierde quien menos rentabilidad saque, solo si es un único equipo.</span></div>
+   <div><b>Trofeos</b><span>3 de temporada (Winner, Jornadas y Racha) y 4 copas por eliminatorias, una por trimestre.</span></div>
+  </div>
+ </div>
+</section>
+<section class="tab" id="tab-evo"><div class="pg">
+ <div class="kick2">THE WALL STREET PANZA</div><h2>Evolución de la <span>liga</span></h2>
+ <div class="sub2">La trayectoria de cada equipo jornada a jornada</div>
+ <div class="evo-mode"><button data-m="v" class="on">Valor ($)</button><button data-m="p">Posición</button></div>
+ <div class="evo-box"><svg id="evo" class="evo"></svg><div class="evo-tip" id="evotip"></div></div>
+ <div class="evo-leg" id="evoleg"></div>
+ <div class="hint">Pulsa o pasa el dedo por la gráfica para ver cada jornada · pulsa un equipo para ocultarlo o mostrarlo</div>
+</div></section>
+<section class="tab" id="tab-pro"><div class="pg">
+ <div class="kick2">THE WALL STREET PANZA</div><h2>Probabilidades</h2>
+ <div class="sub2" id="prosub"></div>
+ <div class="pgrid" id="pgrid"></div>
+ <div class="sec2">Perfil de cada inversor <em>volatilidad diaria de su cartera</em></div>
+ <div class="pprof" id="pprof"></div>
+ <div class="brnote"><b>Cómo se calcula:</b> simulación de Monte Carlo con las carteras de cada uno y las cotizaciones del último año (Yahoo Finance), respetando cómo se mueven juntos los valores. La próxima jornada se calcula con los últimos 6 meses de mercado. Los trofeos se calculan simulando las jornadas que quedan hasta final de 2027, con tres escenarios a partes iguales: que cada uno mantenga su cartera, que mantenga su estilo de estas semanas, o que todos acabéis arriesgando parecido. Se parte de lo que ya lleva cada uno (valor, W y rachas). Cada apartado suma 100 %. No es una predicción segura, es un juego.</div>
+</div></section>
+<section class="tab" id="tab-tor"><div class="pg">
+ <div class="kick2">THE WALL STREET PANZA</div><h2>Torneo de <span>Navidad</span></h2>
+ <div class="sub2">Los cruces y las ramas los marca la clasificación del último día de bolsa antes del cierre por Navidad</div>
+ <div class="br" id="bracket"></div>
+ <div class="brnote"><b>Cómo se gana un cruce:</b> pasa quien tenga más rentabilidad ese día; si hay empate, el mejor clasificado.<br><b>Repesca:</b> de los 3 que caen el 28, los 2 que pierdan por menos diferencia se juegan el 29 la última plaza de semis.</div>
+</div></section>
+<section class="tab" id="tab-clas">
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <svg class="candles" viewBox="0 0 240 110" aria-hidden="true"><line x1="16.0" y1="60" x2="16.0" y2="85" stroke="#16c172" stroke-width="2.5"/><rect x="8" y="65" width="16" height="13" rx="2" fill="#16c172"/><line x1="42.0" y1="53" x2="42.0" y2="73" stroke="#16c172" stroke-width="2.5"/><rect x="34" y="57" width="16" height="8" rx="2" fill="#16c172"/><line x1="68.0" y1="51" x2="68.0" y2="70" stroke="#ef3e4a" stroke-width="2.5"/><rect x="60" y="57" width="16" height="5" rx="2" fill="#ef3e4a"/><line x1="94.0" y1="46" x2="94.0" y2="67" stroke="#16c172" stroke-width="2.5"/><rect x="86" y="54" width="16" height="8" rx="2" fill="#16c172"/><line x1="120.0" y1="42" x2="120.0" y2="61" stroke="#16c172" stroke-width="2.5"/><rect x="112" y="46" width="16" height="8" rx="2" fill="#16c172"/><line x1="146.0" y1="42" x2="146.0" y2="59" stroke="#ef3e4a" stroke-width="2.5"/><rect x="138" y="46" width="16" height="8" rx="2" fill="#ef3e4a"/><line x1="172.0" y1="37" x2="172.0" y2="61" stroke="#16c172" stroke-width="2.5"/><rect x="164" y="45" width="16" height="9" rx="2" fill="#16c172"/><line x1="198.0" y1="29" x2="198.0" y2="49" stroke="#16c172" stroke-width="2.5"/><rect x="190" y="37" width="16" height="8" rx="2" fill="#16c172"/><line x1="224.0" y1="17" x2="224.0" y2="46" stroke="#16c172" stroke-width="2.5"/><rect x="216" y="26" width="16" height="11" rx="2" fill="#16c172"/></svg>
+      <div class="comp" id="comp"></div>
+      <h1>Clasificación</h1>
+      <div class="meta" id="meta"></div>
+    </div>
+    <table>
+      <colgroup><col class="c-pos"><col><col class="c-n"><col class="c-n"><col class="c-n"><col class="c-rr"><col class="c-day"><col class="c-val"></colgroup>
+      <thead><tr><th>#</th><th class="l">Equipo · forma</th><th>J</th><th class="th-w">W</th><th class="th-l">L</th><th>RR</th><th style="text-align:right;padding-right:6px">Hoy</th><th style="text-align:right;padding-right:12px">Total</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="strip" id="strip"></div>
+  </div>
+  <div class="hint">Pulsa en un equipo para ver su ficha</div>
+</div>
+
+</section>
+<section class="tab" id="tab-trof"><div class="pg">
+ <div class="kick2">THE WALL STREET PANZA</div><h2>Los <span>trofeos</span> de la temporada</h2><div class="sub2">3 trofeos de temporada + 4 copas, una por trimestre</div>
+ <div class="sec2">Trofeos de temporada <em>se entregan al cierre del último día de bolsa del año</em></div>
+ <div class="stage">
+  <div class="tr t-med"><img src="tro/jornadas.webp" alt="Más Jornadas Ganadas"><div class="fl"></div><b>Más Jornadas Ganadas</b><small>Más W de la temporada</small><i>Mediano</i></div>
+  <div class="tr big t-big"><img src="tro/winner.webp" alt="The Wall Street Panza Winner"><div class="fl"></div><b>The Wall Street Panza Winner</b><small>Mayor rentabilidad de la temporada</small><i>Grande</i></div>
+  <div class="tr t-med"><img src="tro/racha.webp" alt="Mejor Racha"><div class="fl"></div><b>Mejor Racha</b><small>Más W seguidas</small><i>Mediano</i></div>
+ </div>
+ <div class="sec2">Copas por eliminatorias <em>1–6, 2–5, 3–4 · repesca · semis · final</em></div>
+ <div class="stage">
+  <div class="tr t-sm"><img src="tro/navidad.webp" alt="Copa Navidad"><div class="fl"></div><b>Copa Navidad</b><small>Diciembre</small><i>Pequeño</i></div>
+  <div class="tr t-sm"><img src="tro/primavera.webp" alt="Copa Primavera"><div class="fl"></div><b>Copa Primavera</b><small>Marzo · Semana Santa</small><i>Pequeño</i></div>
+  <div class="tr t-sm"><img src="tro/verano.webp" alt="Copa Verano"><div class="fl"></div><b>Copa Verano</b><small>Julio · 4 de julio</small><i>Pequeño</i></div>
+  <div class="tr t-sm"><img src="tro/otono.webp" alt="Copa Otoño"><div class="fl"></div><b>Copa Otoño</b><small>Noviembre · Acción de Gracias</small><i>Pequeño</i></div>
+ </div>
+ <div class="sums"><div><b>7</b><span>trofeos por temporada</span></div><div><b>8</b><span>en la 1.ª edición 2026–27 (+ Copa Navidad 2026)</span></div><div><b>1</b><span>copa por trimestre (dic · mar · jul · nov)</span></div></div>
+</div></section>
+<section class="tab" id="tab-sala"><div class="pg">
+ <div class="kick2">THE WALL STREET PANZA</div><h2>Sala de <span>trofeos</span></h2>
+ <div class="cabs" id="cabs"></div>
+</div></section>
+<section class="tab" id="tab-rec"><div class="pg">
+ <div class="kick2">THE WALL STREET PANZA</div><h2>Récords de la <span>liga</span></h2><div class="sub2" id="recsub"></div>
+ <div class="rec"><table><thead><tr><th>Récord</th><th>Equipo</th><th>Dato</th></tr></thead><tbody id="recrows"></tbody></table>
+ <div class="note">W = mayor rentabilidad del día · L = peor rentabilidad del día (solo si la tiene un único equipo) · Las jornadas con empate en cabeza o cola no cuentan para líder/último</div></div>
+</div></section>
+<script id="data" type="application/json">
+{
+  "league": "The Wall Street Panza",
+  "updated": "Lunes 21 de diciembre, cierre de Wall Street",
+  "start": 100000,
+  "trophies": [],
+  "probs": {
+    "asof": "tras el cierre del 21 dic",
+    "next_label": "Martes 22 dic",
+    "next": {
+      "TelmoBuffet": 34,
+      "Lufv": 18,
+      "Patigc7": 17,
+      "JGCap": 15,
+      "RCentro88": 11,
+      "Aman_Sachs": 5
+    },
+    "winner": {
+      "TelmoBuffet": 24,
+      "Aman_Sachs": 20,
+      "JGCap": 18,
+      "Patigc7": 15,
+      "RCentro88": 14,
+      "Lufv": 9
+    },
+    "jornadas": {
+      "TelmoBuffet": 60,
+      "Patigc7": 19,
+      "RCentro88": 7,
+      "JGCap": 6,
+      "Lufv": 5,
+      "Aman_Sachs": 3
+    },
+    "racha": {
+      "TelmoBuffet": 43,
+      "Patigc7": 23,
+      "RCentro88": 10,
+      "Lufv": 9,
+      "JGCap": 8,
+      "Aman_Sachs": 7
+    },
+    "profile": {
+      "TelmoBuffet": [
+        "Todo o nada",
+        "2 valores (PLTR y DUOL), 99 % invertido",
+        "3,1 %"
+      ],
+      "Patigc7": [
+        "Agresivo",
+        "MU y FTNT pesan un 72 % de la cartera",
+        "3,0 %"
+      ],
+      "Aman_Sachs": [
+        "Diversificado",
+        "8 valores, 8 % en efectivo, el líder",
+        "2,0 %"
+      ],
+      "JGCap": [
+        "Temático",
+        "Ciberseguridad (CSCO, BUG, FTNT, S), 23 % en efectivo",
+        "1,8 %"
+      ],
+      "RCentro88": [
+        "Prudente",
+        "48 % en efectivo, peso en AVGO y MU",
+        "1,6 %"
+      ],
+      "Lufv": [
+        "Defensivo",
+        "Defensa, consumo y salud (RTX, LMT, KO, LLY) y AMZN/NVDA",
+        "1,1 %"
+      ]
+    },
+    "days_left": 258
+  },
+  "holdings_asof": "cierre del 21 dic",
+  "holdings": {
+    "JGCap": [
+      [
+        "CSCO",
+        "Cisco Systems",
+        200,
+        118.47,
+        131.5
+      ],
+      [
+        "BUG",
+        "Global X Cybersecurity ETF",
+        400,
+        55.27,
+        60.46
+      ],
+      [
+        "FTNT",
+        "Fortinet",
+        100,
+        176.0,
+        195.13
+      ],
+      [
+        "S",
+        "SentinelOne",
+        349,
+        32.31,
+        34.05
+      ]
+    ],
+    "Aman_Sachs": [
+      [
+        "AVGO",
+        "Broadcom",
+        60,
+        328.66,
+        399.79
+      ],
+      [
+        "NVDA",
+        "NVIDIA",
+        100,
+        141.63,
+        141.47
+      ],
+      [
+        "LLY",
+        "Eli Lilly",
+        10,
+        1305.88,
+        1314.47
+      ],
+      [
+        "NU",
+        "Nu Holdings",
+        1000,
+        12.85,
+        12.87
+      ],
+      [
+        "TSM",
+        "Taiwan Semiconductor",
+        30,
+        335.4,
+        358.06
+      ],
+      [
+        "CRWD",
+        "CrowdStrike",
+        40,
+        252.79,
+        256.12
+      ],
+      [
+        "MU",
+        "Micron Technology",
+        12,
+        796.27,
+        800.0
+      ],
+      [
+        "ANT",
+        "Anthropic",
+        40,
+        140.81,
+        148.5
+      ]
+    ],
+    "RCentro88": [
+      [
+        "AVGO",
+        "Broadcom",
+        68,
+        322.32,
+        399.79
+      ],
+      [
+        "MU",
+        "Micron Technology",
+        18,
+        727.12,
+        800.0
+      ],
+      [
+        "VHC",
+        "VirnetX",
+        650,
+        9.14,
+        9.41
+      ],
+      [
+        "IONQ",
+        "IonQ",
+        53,
+        31.5,
+        36.23
+      ],
+      [
+        "RKLB",
+        "Rocket Lab",
+        29,
+        54.8,
+        61.12
+      ],
+      [
+        "SOFI",
+        "SoFi Technologies",
+        133,
+        12.73,
+        13.06
+      ],
+      [
+        "PLTR",
+        "Palantir",
+        7,
+        176.21,
+        207.04
+      ]
+    ],
+    "Patigc7": [
+      [
+        "MU",
+        "Micron Technology",
+        50,
+        792.48,
+        800.0
+      ],
+      [
+        "FTNT",
+        "Fortinet",
+        170,
+        177.62,
+        195.13
+      ],
+      [
+        "DAVE",
+        "Dave Inc",
+        50,
+        231.21,
+        233.91
+      ],
+      [
+        "ANT",
+        "Anthropic",
+        60,
+        125.53,
+        148.5
+      ],
+      [
+        "ALAB",
+        "Astera Labs",
+        5,
+        232.78,
+        224.49
+      ]
+    ],
+    "Lufv": [
+      [
+        "AMZN",
+        "Amazon",
+        100,
+        260.9,
+        269.62
+      ],
+      [
+        "RTX",
+        "RTX Corp",
+        100,
+        198.48,
+        205.41
+      ],
+      [
+        "NVDA",
+        "NVIDIA",
+        100,
+        127.31,
+        141.47
+      ],
+      [
+        "LMT",
+        "Lockheed Martin",
+        20,
+        623.87,
+        609.81
+      ],
+      [
+        "KO",
+        "Coca-Cola",
+        100,
+        96.68,
+        92.78
+      ],
+      [
+        "LLY",
+        "Eli Lilly",
+        5,
+        1437.0,
+        1314.47
+      ],
+      [
+        "BUG",
+        "Global X Cybersecurity ETF",
+        17,
+        60.27,
+        60.46
+      ]
+    ],
+    "TelmoBuffet": [
+      [
+        "PLTR",
+        "Palantir",
+        260,
+        187.73,
+        206.89
+      ],
+      [
+        "DUOL",
+        "Duolingo",
+        300,
+        168.61,
+        177.41
+      ]
+    ]
+  },
+  "dates": [
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-21"
+  ],
+  "players": [
+    {
+      "name": "JGCap",
+      "team": "",
+      "crest": {
+        "img": "crests/jgcap.png"
+      },
+      "values": [
+        100000,
+        98046.67,
+        101167.03,
+        100564.93,
+        100317.67,
+        99540.37,
+        101658.23,
+        100514.23,
+        98876.8,
+        99350.65,
+        99189.86,
+        98809.87,
+        98785.36,
+        100959.65,
+        105076.2,
+        106003.16
+      ],
+      "best": null
+    },
+    {
+      "name": "Lufv",
+      "team": "",
+      "crest": {
+        "img": "crests/lufv.png"
+      },
+      "values": [
+        100000,
+        101048.04,
+        101275.3,
+        99960.61,
+        97954.45,
+        96374.49,
+        96875.79,
+        96621.14,
+        95502.35,
+        94786.21,
+        94136.57,
+        92198.43,
+        91747.18,
+        93357.63,
+        94860.9,
+        95945.8
+      ],
+      "best": null
+    },
+    {
+      "name": "RCentro88",
+      "team": "",
+      "crest": {
+        "img": "crests/rcentro88.png"
+      },
+      "values": [
+        100000,
+        100000,
+        100000,
+        100209.02,
+        98017.52,
+        97861.09,
+        98050.13,
+        98177.91,
+        97567.08,
+        100622.86,
+        99862.27,
+        100332.04,
+        101621.71,
+        105277.48,
+        104906.17,
+        105032.97
+      ],
+      "best": null
+    },
+    {
+      "name": "TelmoBuffet",
+      "team": "",
+      "crest": {
+        "img": "crests/telmobuffet.png"
+      },
+      "values": [
+        100000,
+        100000,
+        100000,
+        100000,
+        100000,
+        100000,
+        100000,
+        99805.12,
+        94901.72,
+        97268.32,
+        94749.92,
+        95258.12,
+        97488.12,
+        102900.52,
+        106710.12,
+        107651.92
+      ],
+      "best": null
+    },
+    {
+      "name": "Patigc7",
+      "team": "",
+      "crest": {
+        "img": "crests/patigc7.png"
+      },
+      "values": [
+        100000,
+        100000,
+        100000,
+        100000,
+        100026.48,
+        96744.34,
+        100121.47,
+        97649.4,
+        96467.19,
+        97028.23,
+        92877.79,
+        93709.67,
+        97726.67,
+        101968.62,
+        102478.03,
+        102226.88
+      ],
+      "best": null
+    },
+    {
+      "name": "Aman_Sachs",
+      "team": "",
+      "crest": {
+        "img": "crests/amansachs.png"
+      },
+      "values": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        100000.0,
+        98509.03,
+        101331.34,
+        100761.49,
+        101617.24,
+        102766.31,
+        106475.52,
+        108032.12,
+        109196.87
+      ],
+      "best": null
+    }
+  ]
+}
+</script>
+<script>
+{
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const num = (n, d = 2) => n.toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always'});
+  const pct = n => (n > 0 ? '+' : '') + num(n) + ' %';
+  const col = c => /^#[0-9a-fA-F]{3,8}$/.test(c || '') ? c : '#5a6690';
+  let uid = 0;
+  const crest = (c, fallback) => {
+    if (c && typeof c.img === 'string' && /^[\w./-]+\.(png|jpe?g|webp|svg)$/i.test(c.img)) return `<img src="${esc(c.img)}" alt="">`;
+    const id = 'cr' + (uid++);
+    const c1 = col(c && c.c1), c2 = col(c && c.c2);
+    const txt = esc(((c && c.txt) || fallback || '?').slice(0, 3).toUpperCase());
+    const shield = 'M20 2 L37 7 V22 C37 33 29 40 20 45 C11 40 3 33 3 22 V7 Z';
+    let fill = '';
+    const p = c && c.pattern;
+    if (p === 'stripes') fill = [9, 17, 25].map(x => `<rect x="${x}" y="0" width="4" height="48" fill="${c2}" opacity=".9"/>`).join('');
+    else if (p === 'halves') fill = `<rect x="20" y="0" width="20" height="48" fill="${c2}" opacity=".9"/>`;
+    else if (p === 'sash') fill = `<path d="M0 8 L10 0 L44 40 L34 48 Z" fill="${c2}" opacity=".9"/>`;
+    else if (p === 'chevron') fill = `<path d="M0 10 L20 24 L40 10 V18 L20 32 L0 18 Z" fill="${c2}" opacity=".9"/>`;
+    return `<svg viewBox="0 0 40 47" aria-hidden="true"><defs><clipPath id="${id}"><path d="${shield}"/></clipPath></defs><g clip-path="url(#${id})"><rect width="40" height="48" fill="${c1}"/>${fill}<rect x="0" y="17" width="40" height="13" fill="#0b1020" opacity=".78"/></g><path d="${shield}" fill="none" stroke="#fff" stroke-width="2"/><text x="20" y="26.8" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="10.5" fill="#fff">${txt}</text></svg>`;
+  };
+
+  const nDays = D.dates.length;
+  const isN = x => typeof x === 'number' && isFinite(x);
+  const players = D.players.map(p => {
+    const v = Array.from({length: nDays}, (_, i) => (p.values || [])[i]);
+    const ok = !!p.name && isN(v[nDays - 1]);
+    const ret = [];
+    for (let i = 1; i < nDays; i++) ret.push(isN(v[i]) && isN(v[i - 1]) ? v[i] / v[i - 1] - 1 : null);
+    return {...p, ok, v, ret, value: ok ? v[nDays - 1] : null,
+      day: isN(ret[nDays - 2]) ? ret[nDays - 2] * 100 : null};
+  });
+  // Cada jornada es un partido: W (win) para la mayor rentabilidad del día (aunque no sea positiva),
+  // L (lose) para la peor rentabilidad del día (aunque no sea negativa), y el resto sin marca
+  for (let j = 0; j < nDays - 1; j++) {
+    const played = players.filter(p => p.name && isN(p.ret[j]));
+    const top = Math.max(...played.map(p => p.ret[j]));
+    const bottom = Math.min(...played.map(p => p.ret[j]));
+    players.forEach(p => {
+      let r = 'x';
+      if (p.name && isN(p.ret[j]) && played.length > 1) {
+        if (p.ret[j] === top) r = 'g';
+        else if (p.ret[j] === bottom && played.filter(q => q.ret[j] === bottom).length === 1) r = 'l';
+        else r = 'p';
+      }
+      (p.res = p.res || []).push(r);
+    });
+  }
+  players.forEach(p => {
+    p.res = p.res || [];
+    let cur = 0, rec = 0;
+    p.res.forEach(x => { cur = x === 'g' ? cur + 1 : 0; rec = Math.max(rec, cur); });
+    p.rr = rec;
+  });
+  const known = players.filter(p => p.ok).sort((a, b) => b.value - a.value);
+  const rows = known.concat(players.filter(p => !p.ok));
+  const rankAt = (p, i) => {
+    if (!isN(p.v[i])) return null;
+    return players.filter(q => q.name && isN(q.v[i]) && q.v[i] > p.v[i]).length + 1;
+  };
+
+  // jornadas como líder
+  const leadDays = {};
+  for (let i = 1; i < nDays; i++) {
+    let best = null;
+    players.forEach(p => { if (p.name && isN(p.v[i]) && (!best || p.v[i] > best.v[i])) best = p; });
+    if (best) leadDays[best.name] = (leadDays[best.name] || 0) + 1;
+  }
+  const jornada = Math.max(0, nDays - 1);
+
+  document.getElementById('comp').textContent = (D.league || 'Liga') + ' · Jornada ' + jornada;
+  document.getElementById('meta').innerHTML = `<span class="live"><i></i>Actualizado</span><b>${esc(D.updated)}</b>`;
+
+  const formHtml = res => {
+    const last = res.slice(-5);
+    while (last.length < 5) last.push('x');
+    return last.map(x => x === 'g' ? '<i class="f-g">W</i>' : x === 'l' ? '<i class="f-l">L</i>' : `<i class="f-${x}"></i>`).join('');
+  };
+  document.getElementById('rows').innerHTML = rows.map((p, i) => {
+    const pos = i + 1;
+    if (!p.ok) return `<tr class="empty${pos === rows.length ? ' lose' : ''}"><td class="pos"><span>${pos}</span></td><td class="team"><div class="tm">${crest(p.crest, '?')}<div><div class="nm">${esc(p.name || 'Por confirmar')}</div><div class="form">${formHtml([])}</div></div></div></td><td class="n">${jornada}</td><td class="n">–</td><td class="n">–</td><td class="n rr">–</td><td class="day flat">–</td><td class="val">–</td></tr>`;
+    const cls = pos === 1 ? 'win' : (pos === rows.length ? 'lose' : '');
+    const r = (p.value / D.start - 1) * 100;
+    const w = p.res.filter(x => x === 'g').length, l = p.res.filter(x => x === 'l').length;
+    const prev = nDays > 1 ? rankAt(p, nDays - 2) : null;
+    const now = rankAt(p, nDays - 1);
+    const mv = prev === null || now === null ? 0 : prev - now;
+    const move = mv > 0 ? `<span class="mv up">▲ ${mv}</span>` : mv < 0 ? `<span class="mv down">▼ ${-mv}</span>` : '<span class="mv same">=</span>';
+    const best = p.best && p.best.ticker ? `<div class="best">Mejor valor: <b>${esc(p.best.ticker)}</b> <span class="${p.best.pct >= 0 ? 'up' : 'down'}">${esc(pct(Number(p.best.pct)))}</span></div>` : '';
+    return `<tr class="${cls} clk" data-n="${esc(p.name)}"><td class="pos"><span>${pos}</span></td><td class="team"><div class="tm">${crest(p.crest, p.name)}<div><div class="nm${p.name.length > 12 ? ' long' : ''}">${esc(p.name)}</div><div class="form">${formHtml(p.res)}</div>${best}</div></div></td><td class="n">${jornada}</td><td class="n">${w}</td><td class="n">${l}</td><td class="n rr">${p.rr}</td><td class="day ${p.day === null ? 'flat' : p.day > 0 ? 'up' : p.day < 0 ? 'down' : 'flat'}${p.res[p.res.length - 1] === 'g' ? ' win-day' : ''}">${p.day === null ? '–' : esc(pct(p.day))}</td><td class="val"><b>${esc(num(p.value, 0))}</b><small class="${r > 0 ? 'up' : r < 0 ? 'down' : 'flat'}">${esc(pct(r))}</small>${move}</td></tr>`;
+  }).join('');
+
+  const mvp = known.filter(p => p.day !== null).sort((a, b) => b.day - a.day)[0];
+  const leader = known[0], second = known[1];
+  const topLead = Object.entries(leadDays).sort((a, b) => b[1] - a[1])[0];
+  document.getElementById('strip').innerHTML =
+    `<div class="mvp"><span>MVP DE LA JORNADA</span><b>${mvp ? esc(mvp.name) : '–'}</b><em>${mvp ? esc(pct(mvp.day)) + ' hoy' : ''}</em></div>` +
+    `<div><span>VENTAJA DEL LÍDER</span><b>${leader && second ? esc(num(leader.value - second.value, 0)) + ' $' : '–'}</b><em>${second ? 'sobre ' + esc(second.name) : ''}</em></div>` +
+    `<div><span>MÁS JORNADAS LÍDER</span><b>${topLead ? esc(topLead[0]) : '–'}</b><em>${topLead ? topLead[1] + ' de ' + jornada : ''}</em></div>`;
+}
+</script>
+
+</body></html>
+
+<script>
+{
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const num = (n, d = 2) => n.toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always'});
+  const isN = x => typeof x === 'number' && isFinite(x);
+  const CREST = {JGCap:'crests/jgcap.png',Aman_Sachs:'crests/amansachs.png',RCentro88:'crests/rcentro88.png',TelmoBuffet:'crests/telmobuffet.png',Patigc7:'crests/patigc7.png',Lufv:'crests/lufv.png'};
+  const crestOf = n => CREST[n] || ((D.players.find(p => p.name === n) || {}).crest || {}).img || '';
+  const TRO = {winner:'tro/winner.webp',jornadas:'tro/jornadas.webp',racha:'tro/racha.webp',navidad:'tro/navidad.webp',primavera:'tro/primavera.webp',verano:'tro/verano.webp',otono:'tro/otono.webp'};
+  const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const fd = d => { const [y,m,dd] = d.split('-').map(Number); return dd + ' ' + MES[m-1]; };
+
+  // tabs
+  const map = {inicio:'ini', clasificacion:'clas', evolucion:'evo', probabilidades:'pro', torneo:'tor', trofeos:'trof', sala:'sala', records:'rec'};
+  const show = () => {
+    const t = map[(location.hash || '').slice(1)] || 'ini';
+    document.querySelectorAll('.tab').forEach(e => e.classList.toggle('on', e.id === 'tab-' + t));
+    document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
+  };
+  addEventListener('hashchange', () => { show(); scrollTo(0, 0); }); show();
+
+  // sala de trofeos
+  const order = ['JGCap','Aman_Sachs','RCentro88','TelmoBuffet','Patigc7','Lufv'];
+  const names = order.concat(D.players.map(p => p.name).filter(n => n && !order.includes(n)));
+  const won = n => (D.trophies || []).filter(t => t.winner === n);
+  document.getElementById('cabs').innerHTML = names.map(n => {
+    const ts = won(n), rows = [ts.slice(0,3), ts.slice(3,6), ts.slice(6,9)];
+    const rowHtml = (r, top) => `<div class="row" style="top:${top}px">${r.map(t => `<img src="${esc(TRO[t.trophy] || '')}" alt="${esc(t.name || t.trophy)}" title="${esc(t.name || t.trophy)}">`).join('')}</div>`;
+    return `<div class="cab"><div class="frame"><div class="crown"><img src="${esc(crestOf(n))}" alt=""><div class="gold">${esc(n)}</div></div>
+      <div class="inner"><div class="led"></div>${rowHtml(rows[0],14)}<div class="shelf" style="top:118px"></div>${rowHtml(rows[1],138)}<div class="shelf" style="top:242px"></div>${rowHtml(rows[2],262)}<div class="shelf" style="top:366px"></div><div class="glass"></div><div class="knob" style="right:8px"></div></div>
+      <div class="cbase"><div class="gold">${ts.length} ${ts.length === 1 ? 'TROFEO' : 'TROFEOS'}</div></div></div><div class="feet"><i></i><i></i></div></div>`;
+  }).join('');
+
+  // récords
+  const nD = D.dates.length, P = D.players.filter(p => p.name);
+  const V = P.map(p => Array.from({length: nD}, (_, i) => (p.values || [])[i]));
+  const res = P.map(() => []), lead = {}, last = {};
+  let best = null, worst = null, hi = null, lo = null;
+  const better = (cur, cand, f) => !cur || f(cand.v, cur.v) ? cand : (cand.v === cur.v ? {...cur, who: cur.who.concat(cand.who)} : cur);
+  for (let i = 1; i < nD; i++) {
+    const R = P.map((p, k) => isN(V[k][i]) && isN(V[k][i-1]) ? V[k][i] / V[k][i-1] - 1 : null);
+    const pl = R.filter(isN); if (!pl.length) continue;
+    const top = Math.max(...pl), bot = Math.min(...pl), nb = pl.filter(x => x === bot).length;
+    R.forEach((r, k) => {
+      res[k].push(!isN(r) ? 'x' : r === top ? 'W' : (r === bot && nb === 1 && pl.length > 1) ? 'L' : '-');
+      if (isN(r)) { best = better(best, {v: r, who: [P[k].name], d: D.dates[i]}, (a, b) => a > b); worst = better(worst, {v: r, who: [P[k].name], d: D.dates[i]}, (a, b) => a < b); }
+    });
+    const vals = P.map((p, k) => V[k][i]).filter(isN), mx = Math.max(...vals), mn = Math.min(...vals);
+    const L = P.filter((p, k) => V[k][i] === mx), Lo = P.filter((p, k) => V[k][i] === mn);
+    if (L.length === 1) lead[L[0].name] = (lead[L[0].name] || 0) + 1;
+    if (Lo.length === 1) last[Lo[0].name] = (last[Lo[0].name] || 0) + 1;
+  }
+  P.forEach((p, k) => V[k].forEach((x, i) => { if (isN(x) && i > 0) { hi = better(hi, {v: x, who: [p.name], d: D.dates[i]}, (a, b) => a > b); lo = better(lo, {v: x, who: [p.name], d: D.dates[i]}, (a, b) => a < b); } }));
+  const most = obj => { const e = Object.entries(obj); if (!e.length) return null; const m = Math.max(...e.map(x => x[1])); return {v: m, who: e.filter(x => x[1] === m).map(x => x[0])}; };
+  const cnt = c => { const o = {}; P.forEach((p, k) => { const n = res[k].filter(x => x === c).length; if (n) o[p.name] = n; }); return most(o); };
+  const streak = c => { let b = null; P.forEach((p, k) => { let cur = 0; const r = res[k]; r.forEach((x, j) => { cur = x === c ? cur + 1 : 0;
+      if (!cur) return; const end = j === r.length - 1 || r[j + 1] !== c; if (!end) return;
+      const s = {v: cur, who: [p.name], from: D.dates[j - cur + 2], to: D.dates[j + 1], open: j === r.length - 1};
+      if (!b || cur > b.v) b = s; else if (cur === b.v && !b.who.includes(p.name)) b.who.push(p.name); }); }); return b; };
+  const pct = r => (r > 0 ? '+' : '−') + num(Math.abs(r * 100)) + ' %';
+  const who = l => l.map(n => `<span><img src="${esc(crestOf(n))}" alt="">${esc(n)}</span>`).join('');
+  const ws = streak('W'), ls = streak('L'), mw = cnt('W'), ml = cnt('L'), ld = most(lead), lt = most(last);
+  const each = r => r && r.who.length > 1 ? 'cada uno' : '';
+  const R = [
+    ['Mejor jornada', best, best && `<span class="up">${pct(best.v)}</span><em>${fd(best.d)}</em>`],
+    ['Peor jornada', worst, worst && `<span class="down">${pct(worst.v)}</span><em>${fd(worst.d)}</em>`],
+    ['Valor más alto', hi, hi && `${num(hi.v, 0)} $<em>${fd(hi.d)}</em>`],
+    ['Valor más bajo', lo, lo && `${num(lo.v, 0)} $<em>${fd(lo.d)}</em>`],
+    ['Más jornadas ganadas (W)', mw, mw && `${mw.v} W<em>${each(mw)}</em>`, true],
+    ['Más jornadas perdidas (L)', ml, ml && `${ml.v} L<em>${each(ml)}</em>`],
+    ['Mejor racha de victorias', ws, ws && `${ws.v} W seguidas<em>${ws.who.length > 1 ? 'cada uno' : (fd(ws.from) + (ws.v > 1 ? ' – ' + fd(ws.to) : '') + (ws.open ? ' · abierta' : ''))}</em>`, true],
+    ['Peor racha de derrotas', ls, ls && `${ls.v} L seguidas<em>${ls.who.length > 1 ? 'cada uno' : (fd(ls.from) + (ls.v > 1 ? ' – ' + fd(ls.to) : '') + (ls.open ? ' · abierta' : ''))}</em>`],
+    ['Más jornadas líder', ld, ld && `${ld.v}<em>${each(ld)}</em>`],
+    ['Más jornadas último', lt, lt && `${lt.v}<em>${each(lt)}</em>`],
+  ];
+  document.getElementById('recrows').innerHTML = R.map(([k, r, v, h]) => `<tr${h ? ' class="hl"' : ''}><td class="k"><span>${k}</span></td><td class="who">${r ? who(r.who) : '–'}</td><td class="v">${v || '–'}</td></tr>`).join('');
+  document.getElementById('recsub').textContent = (nD - 1) + ' jornadas · ' + (D.updated || '');
+
+  // ---------- ranking actual ----------
+  const lastV = k => { for (let i = nD - 1; i >= 0; i--) if (isN(V[k][i])) return V[k][i]; return null; };
+  const rank = P.map((p, k) => ({p, k, v: lastV(k)})).filter(x => isN(x.v)).sort((a, b) => b.v - a.v);
+  const start = D.start || 100000;
+  const rp = v => { const r = (v / start - 1) * 100; return (r > 0 ? '+' : r < 0 ? '−' : '') + num(Math.abs(r)) + ' %'; };
+
+  // ---------- inicio ----------
+  document.getElementById('chips').innerHTML = `<span>Jornada <b>${nD - 1}</b></span><span><b>${P.length}</b> equipos</span><span>Líder: <b>${esc(rank[0].p.name)}</b></span><span>${esc(D.updated || '')}</span>`;
+  const pod = [rank[1], rank[0], rank[2]].map((x, i) => x ? `<div class="pd p${[2,1,3][i]}"><img src="${esc(crestOf(x.p.name))}" alt=""><div class="nm2">${esc(x.p.name)}</div><small class="${x.v >= start ? 'up' : 'down'}">${num(x.v, 0)} $ · ${rp(x.v)}</small><div class="blk">${[2,1,3][i]}</div></div>` : '').join('');
+  document.getElementById('podium').innerHTML = pod;
+  document.getElementById('marq').innerHTML = P.map(p => `<img src="${esc(crestOf(p.name))}" alt="${esc(p.name)}" title="${esc(p.name)}">`).join('');
+
+  // ---------- ficha desplegable ----------
+  const chart = k => {
+    const pts = V[k].map((v, i) => [i, v]).filter(x => isN(x[1]));
+    const W = 520, H = 150, pl = 40, pr = 8, pt = 10, pb = 20;
+    const ys = pts.map(x => x[1]).concat([start]); const mn = Math.min(...ys), mx = Math.max(...ys), pad = (mx - mn) * .12 || 500;
+    const lo = mn - pad, hi = mx + pad;
+    const X = i => pl + (i - pts[0][0]) / Math.max(1, nD - 1 - pts[0][0]) * (W - pl - pr);
+    const Y = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+    const up = pts[pts.length - 1][1] >= start, c = up ? '#16c172' : '#ef3e4a';
+    const line = pts.map((x, j) => (j ? 'L' : 'M') + X(x[0]).toFixed(1) + ' ' + Y(x[1]).toFixed(1)).join(' ');
+    const area = line + ` L${X(pts[pts.length-1][0]).toFixed(1)} ${H - pb} L${X(pts[0][0]).toFixed(1)} ${H - pb} Z`;
+    const ticks = [hi - pad, start, lo + pad].filter((v, i, a) => a.indexOf(v) === i);
+    const lbl = [pts[0][0], pts[pts.length - 1][0]].map(i => `<text x="${X(i)}" y="${H - 4}" fill="#94a0c4" font-size="11" text-anchor="${i === pts[0][0] ? 'start' : 'end'}">${fd(D.dates[i])}</text>`).join('');
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="ga${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
+      ${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === start ? '#5a6690' : '#1f2c57'}" ${v === start ? 'stroke-dasharray="4 4"' : ''}/><text x="${pl - 4}" y="${Y(v) + 4}" fill="#94a0c4" font-size="10" text-anchor="end">${Math.round(v / 1000)}k</text>`).join('')}
+      <path d="${area}" fill="url(#ga${k})"/><path d="${line}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>
+      ${pts.map(x => `<circle cx="${X(x[0]).toFixed(1)}" cy="${Y(x[1]).toFixed(1)}" r="2.6" fill="${c}"/>`).join('')}${lbl}</svg>`;
+  };
+  const streakOf = (k, c) => { let b = 0, cur = 0; res[k].forEach(x => { cur = x === c ? cur + 1 : 0; b = Math.max(b, cur); }); return b; };
+  const ficha = name => {
+    const k = P.findIndex(p => p.name === name); if (k < 0) return '';
+    const rets = []; for (let i = 1; i < nD; i++) if (isN(V[k][i]) && isN(V[k][i-1])) rets.push([V[k][i] / V[k][i-1] - 1, i]);
+    const bd = rets.reduce((a, b) => !a || b[0] > a[0] ? b : a, null), wd = rets.reduce((a, b) => !a || b[0] < a[0] ? b : a, null);
+    const w = res[k].filter(x => x === 'W').length, l = res[k].filter(x => x === 'L').length, v = lastV(k);
+    const st = [[rp(v), 'Rentabilidad total', v >= start ? 'up' : 'down'], [w, 'Jornadas ganadas (W)', 'up'], [l, 'Jornadas perdidas (L)', 'down'], [streakOf(k, 'W'), 'Mejor racha de W', ''],
+      [bd ? pct(bd[0]) : '–', 'Mejor día' + (bd ? ' · ' + fd(D.dates[bd[1]]) : ''), 'up'], [wd ? pct(wd[0]) : '–', 'Peor día' + (wd ? ' · ' + fd(D.dates[wd[1]]) : ''), 'down'], [lead[name] || 0, 'Jornadas líder', ''], [last[name] || 0, 'Jornadas último', '']];
+    const h = (D.holdings || {})[name] || [];
+    const inv = h.reduce((a, x) => a + x[2] * x[4], 0), cash = isN(v) ? v - inv : 0;
+    const rowsH = h.map(x => { const val = x[2] * x[4], g = (x[4] / x[3] - 1) * 100; return `<tr><td><b>${esc(x[0])}</b><small>${esc(x[1])}</small></td><td>${x[2]}</td><td>${num(val, 0)} $<div class="wbar" style="width:${Math.max(4, val / v * 100).toFixed(0)}%;margin-left:auto"></div></td><td class="${g >= 0 ? 'up' : 'down'}">${(g >= 0 ? '+' : '−') + num(Math.abs(g))} %</td></tr>`; }).join('')
+      + (h.length ? `<tr><td><b>Efectivo</b></td><td></td><td>${num(cash, 0)} $</td><td>${num(cash / v * 100, 0)} %</td></tr>` : '');
+    const ts = won(name);
+    return `<div class="fx"><h4>Evolución de la cartera</h4>${chart(k)}
+      <h4>Estadísticas</h4><div class="stats">${st.map(x => `<div><b class="${x[2]}">${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
+      <h4>Cartera actual <span style="color:var(--mute);letter-spacing:0;text-transform:none;font-weight:500"> · ${esc(D.holdings_asof || '')}</span></h4>
+      ${h.length ? `<table class="hold"><thead><tr><th>Valor</th><th>Acc.</th><th>Importe</th><th>Gan./pérd.</th></tr></thead><tbody>${rowsH}</tbody></table>` : '<div class="tro-row"><span class="none">Sin datos de cartera</span></div>'}
+      <h4>Trofeos</h4><div class="tro-row">${ts.length ? ts.map(t => `<img src="${esc(TRO[t.trophy] || '')}" alt="${esc(t.name || t.trophy)}" title="${esc(t.name || t.trophy)}">`).join('') : '<span class="none">Todavía ninguno</span>'}</div></div>`;
+  };
+  document.getElementById('rows').addEventListener('click', e => {
+    const tr = e.target.closest('tr.clk'); if (!tr) return;
+    const nx = tr.nextElementSibling, open = tr.classList.contains('open');
+    document.querySelectorAll('#rows tr.det').forEach(x => x.remove()); document.querySelectorAll('#rows tr.open').forEach(x => x.classList.remove('open'));
+    if (open) return;
+    tr.classList.add('open');
+    tr.insertAdjacentHTML('afterend', `<tr class="det"><td colspan="8">${ficha(tr.dataset.n)}</td></tr>`);
+  });
+
+  // ---------- torneo ----------
+  const seed = i => rank[i - 1] ? rank[i - 1].p.name : null;
+  const tm = i => { const n = null; return `<div><span class="sd">${i}</span>${n ? `<img src="${esc(crestOf(n))}" alt="">${esc(n)}` : `<span class="tbd">${i}.º clasificado</span>`}</div>`; };
+  const tb = t => `<div><span class="tbd">${t}</span></div>`;
+  const m = (t, a, cls = '') => `<div><div class="bt">${t}</div><div class="mt ${cls}">${a}</div></div>`;
+  document.getElementById('bracket').innerHTML =
+    `<div class="bc l1">${m('1.ª ronda · <b>28 dic</b>', tm(1) + tm(6))}${m('Repesca · <b>29 dic</b>', tb('Perdedor más ajustado') + tb('2.º más ajustado'), 'rep')}</div>` +
+    `<div class="bc l2">${m('Semifinal · <b>30 dic</b>', tb('Ganador 1–6') + tb('Ganador repesca'))}</div>` +
+    `<div class="bc cfin"><img class="cup" src="tro/navidad.webp" alt="">${m('Final · <b>4 ene</b>', tb('Ganador semi A') + tb('Ganador semi B'), 'fin')}</div>` +
+    `<div class="bc r2">${m('Semifinal · <b>30 dic</b>', tb('Ganador 2–5') + tb('Ganador 3–4'))}</div>` +
+    `<div class="bc r1">${m('1.ª ronda · <b>28 dic</b>', tm(2) + tm(5))}${m('1.ª ronda · <b>28 dic</b>', tm(3) + tm(4))}</div>`;
+
+  // ---------- evolución ----------
+  {
+    const COL = {JGCap:'#c0392b', Aman_Sachs:'#22c55e', RCentro88:'#3b82f6', TelmoBuffet:'#e5e7eb', Patigc7:'#f472b6', Lufv:'#f59e0b'};
+    const pal = ['#a78bfa','#2dd4bf','#facc15','#fb7185'];
+    const col = (n, k) => COL[n] || pal[k % pal.length];
+    const svg = document.getElementById('evo'), tip = document.getElementById('evotip'), leg = document.getElementById('evoleg');
+    const hidden = new Set(); let mode = 'v';
+    // posiciones por jornada
+    const posAt = i => { const r = P.map((p, k) => ({k, v: V[k][i]})).filter(x => isN(x.v)).sort((a, b) => b.v - a.v); const o = {}; r.forEach((x, j) => o[x.k] = j + 1); return o; };
+    const POS = D.dates.map((_, i) => posAt(i));
+    let W = 1000, H = 540, pl = 62, pr = 70, pt = 18, pb = 42, fs = 15, cs = 34, nar = false;
+    const X = i => pl + i / Math.max(1, nD - 1) * (W - pl - pr);
+    const dims = () => { nar = (svg.clientWidth || 1000) < 600; if (nar) { W = 420; H = 500; pl = 40; pr = 32; pt = 12; pb = 30; fs = 12; cs = 24; } else { W = 1000; H = 540; pl = 62; pr = 70; pt = 18; pb = 42; fs = 15; cs = 34; } tip.classList.toggle('nar', nar); };
+    const draw = () => {
+      dims();
+      const ks = P.map((p, k) => k).filter(k => !hidden.has(P[k].name));
+      let lo, hi, Y, ticks;
+      if (mode === 'v') {
+        const all = ks.flatMap(k => V[k].filter(isN)).concat([start]);
+        lo = Math.min(...all); hi = Math.max(...all); const pad = (hi - lo) * .08 || 1000; lo -= pad; hi += pad;
+        Y = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+        const step = (hi - lo) > 16000 ? 4000 : (hi - lo) > 8000 ? 2000 : 1000;
+        ticks = []; for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(t);
+      } else {
+        lo = P.length + .5; hi = .5; Y = v => pt + (v - hi) / (lo - hi) * (H - pt - pb); ticks = P.map((_, i) => i + 1);
+      }
+      const val = (k, i) => mode === 'v' ? V[k][i] : (isN(V[k][i]) ? POS[i][k] : null);
+      let g = '';
+      ticks.forEach(t => { const y = Y(t); g += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="${mode === 'v' && t === start ? '#5a6690' : '#1c2850'}" ${mode === 'v' && t === start ? 'stroke-dasharray="6 6"' : ''}/><text x="${pl - 8}" y="${y + 5}" fill="#94a0c4" font-size="${fs}" text-anchor="end">${mode === 'v' ? (t / 1000).toLocaleString('es-ES') + 'k' : t + '.º'}</text>`; });
+      const every = Math.max(1, Math.ceil(nD / (nar ? 5 : 12)));
+      D.dates.forEach((d, i) => { if (i % every === 0 || i === nD - 1) g += `<text x="${X(i)}" y="${H - (nar ? 8 : 14)}" fill="#94a0c4" font-size="${fs - 1}" text-anchor="middle">${fd(d)}</text>`; });
+      // lines: draw leader last
+      const order = ks.slice().sort((a, b) => (lastV(a) || 0) - (lastV(b) || 0));
+      order.forEach(k => {
+        const pts = D.dates.map((_, i) => [i, val(k, i)]).filter(x => isN(x[1]));
+        if (!pts.length) return;
+        const c = col(P[k].name, k);
+        const d = pts.map((x, j) => (j ? 'L' : 'M') + X(x[0]).toFixed(1) + ' ' + Y(x[1]).toFixed(1)).join(' ');
+        g += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${nar ? 2.6 : 4}" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/>`;
+        pts.forEach(x => g += `<circle cx="${X(x[0]).toFixed(1)}" cy="${Y(x[1]).toFixed(1)}" r="${nar ? 2.4 : 3.5}" fill="${c}"/>`);
+        const e = pts[pts.length - 1];
+        g += `<image href="${esc(crestOf(P[k].name))}" x="${X(e[0]) + 4}" y="${Y(e[1]) - cs / 2}" width="${cs}" height="${cs}"/>`;
+      });
+      g += `<line id="evocur" x1="0" x2="0" y1="${pt}" y2="${H - pb}" stroke="#ffc83d" stroke-width="1.5" opacity="0"/>`;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = g;
+      svg._Y = Y; svg._val = val; svg._ks = ks;
+    };
+    const showTip = ev => {
+      const r = svg.getBoundingClientRect(); const x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+      const sx = x / r.width * W; let i = Math.round((sx - pl) / (W - pl - pr) * (nD - 1)); i = Math.max(0, Math.min(nD - 1, i));
+      const cur = svg.querySelector('#evocur'); cur.setAttribute('x1', X(i)); cur.setAttribute('x2', X(i)); cur.setAttribute('opacity', '.8');
+      const rows = svg._ks.map(k => ({k, v: V[k][i], p: POS[i][k]})).filter(x => isN(x.v)).sort((a, b) => b.v - a.v);
+      tip.innerHTML = `<b>${fd(D.dates[i]).toUpperCase()} · JORNADA ${i}</b>` + rows.map(x => `<div><i style="background:${col(P[x.k].name, x.k)}"></i><span>${x.p}. ${esc(P[x.k].name)}</span>${num(x.v, 0)}</div>`).join('');
+      tip.style.display = 'block'; if (nar) { tip.style.left = ''; return; }
+      const px = X(i) / W * r.width; const tw = tip.offsetWidth;
+      tip.style.left = Math.max(4, Math.min(r.width - tw - 4, px > r.width / 2 ? px - tw - 12 : px + 12)) + 'px';
+    };
+    const hide = () => { tip.style.display = 'none'; const c = svg.querySelector('#evocur'); if (c) c.setAttribute('opacity', '0'); };
+    svg.addEventListener('mousemove', showTip); svg.addEventListener('mouseleave', hide);
+    svg.addEventListener('touchstart', showTip, {passive: true}); svg.addEventListener('touchmove', showTip, {passive: true});
+    svg.addEventListener('click', showTip);
+    leg.innerHTML = rank.map(x => `<button style="--c:${col(x.p.name, x.k)}" data-n="${esc(x.p.name)}"><img src="${esc(crestOf(x.p.name))}" alt="">${esc(x.p.name)}</button>`).join('');
+    leg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.n; hidden.has(n) ? hidden.delete(n) : hidden.add(n); if (hidden.size === P.length) hidden.delete(n); b.classList.toggle('off', hidden.has(n)); hide(); draw(); });
+    document.querySelectorAll('.evo-mode button').forEach(b => b.addEventListener('click', () => { mode = b.dataset.m; document.querySelectorAll('.evo-mode button').forEach(x => x.classList.toggle('on', x === b)); hide(); draw(); }));
+    draw(); let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 150); }); addEventListener('hashchange', () => setTimeout(draw, 50));
+  }
+
+  // ---------- probabilidades ----------
+  {
+    const Q = D.probs; if (Q) {
+      document.getElementById('prosub').textContent = 'Calculado ' + Q.asof + ' · quedan ' + Q.days_left + ' jornadas de temporada';
+      const card = (key, title, sub, img, main) => {
+        const e = Object.entries(Q[key] || {}).sort((a, b) => b[1] - a[1]);
+        return `<div class="pc${main ? ' main' : ''}"><h3>${img ? `<img src="${img}" alt="">` : ''}<div>${title}<small>${sub}</small></div></h3>` +
+          e.map(([n, v], j) => `<div class="pr${j === 0 ? ' top' : ''}"><img src="${esc(crestOf(n))}" alt=""><div><div class="bn">${esc(n)}</div><div class="bar"><i style="width:${v}%"></i></div></div><div class="pv">${v} %</div></div>`).join('') + '</div>';
+      };
+      document.getElementById('pgrid').innerHTML =
+        card('next', 'Ganar la próxima jornada', Q.next_label + ' · quién se lleva la W', '', false) +
+        card('winner', 'The Wall Street Panza Winner', 'Mayor rentabilidad de la temporada', 'tro/winner.webp', true) +
+        card('jornadas', 'Más Jornadas Ganadas', 'Más W de la temporada', 'tro/jornadas.webp', false) +
+        card('racha', 'Mejor Racha', 'Más W seguidas', 'tro/racha.webp', false);
+      document.getElementById('pprof').innerHTML = Object.entries(Q.profile || {}).map(([n, p]) => `<div class="pp"><img src="${esc(crestOf(n))}" alt=""><div><b>${esc(n)}<em>${esc(p[0])}</em></b><span>${esc(p[1])}</span></div><div class="vv">${esc(p[2])}<small>volatilidad</small></div></div>`).join('');
+    }
+  }
+}
+</script>

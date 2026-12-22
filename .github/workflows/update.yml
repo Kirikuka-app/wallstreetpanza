@@ -1,0 +1,48 @@
+name: Actualizar liga
+
+on:
+  schedule:
+    # 22:25 hora de España en invierno y en verano (los dos horarios de cambio de hora).
+    # El script comprueba que sea día de bolsa y que Wall Street ya haya cerrado.
+    - cron: "25 21 * * 1-5"
+    - cron: "25 20 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Forzar aunque no sea día de bolsa (1 = sí)"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-liga
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: |
+          pip install -r engine/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Leer Investopedia y actualizar la web
+        env:
+          INVESTOPEDIA_EMAIL: ${{ secrets.INVESTOPEDIA_EMAIL }}
+          INVESTOPEDIA_PASSWORD: ${{ secrets.INVESTOPEDIA_PASSWORD }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: python engine/update.py
+      - name: Guardar cambios
+        run: |
+          git config user.name "wsp-bot"
+          git config user.email "wsp-bot@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "Jornada $(TZ=America/New_York date +%F)"
+          git push

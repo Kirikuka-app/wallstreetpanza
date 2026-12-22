@@ -97,6 +97,7 @@ def login(page):
             break
         page.wait_for_timeout(1000)
     if "auth.investopedia.com" not in page.url:
+        print("Sin redirección a login; URL:", page.url.split("?")[0])
         return
     page.wait_for_selector("#username", state="attached", timeout=30000)
     btn = page.locator(".login__button--email")
@@ -324,6 +325,11 @@ def main():
         except Exception:
             page.screenshot(path="debug.png")
             print("URL al fallar:", page.url.split("?")[0])
+            try:
+                body = page.inner_text("body")
+                print("TEXTO:", re.sub(r"\s+", " ", body)[:1500])
+            except Exception as e2:
+                print("sin texto", e2)
             raise
         finally:
             browser.close()

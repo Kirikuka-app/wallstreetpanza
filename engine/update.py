@@ -90,26 +90,36 @@ def money(txt):
 
 def login(page):
     email, pwd = os.environ["INVESTOPEDIA_EMAIL"], os.environ["INVESTOPEDIA_PASSWORD"]
-    page.goto("https://www.investopedia.com/simulator/portfolio", wait_until="networkidle")
-    if "ACCOUNT VALUE" in page.inner_text("body"):
+    page.goto("https://www.investopedia.com/simulator/portfolio")
+    # O ya hay sesión, o redirige al login de Keycloak (auth.investopedia.com)
+    for _ in range(60):
+        if "auth.investopedia.com" in page.url or "ACCOUNT VALUE" in page.inner_text("body"):
+            break
+        page.wait_for_timeout(1000)
+    if "auth.investopedia.com" not in page.url:
         return
-    # Formulario de acceso (puede estar en una página de Auth0 / Keycloak)
-    page.wait_for_selector("input[type=email], input[name=username], input#username", timeout=30000)
-    page.fill("input[type=email], input[name=username], input#username", email)
-    if page.locator("input[type=password]").count() == 0:
-        page.keyboard.press("Enter")
-        page.wait_for_selector("input[type=password]", timeout=30000)
+    page.wait_for_selector("#username", state="attached", timeout=30000)
+    btn = page.locator(".login__button--email")
+    if btn.count() and btn.first.is_visible():
+        btn.first.click()
+    page.wait_for_selector("#username", state="visible", timeout=30000)
+    page.fill("#username", email)
+    page.click("#kc-login")
+    page.wait_for_selector("input[type=password]", state="visible", timeout=30000)
     page.fill("input[type=password]", pwd)
-    page.keyboard.press("Enter")
+    if page.locator("#kc-login").count():
+        page.click("#kc-login")
+    else:
+        page.keyboard.press("Enter")
     page.wait_for_url("**/simulator/**", timeout=60000)
-    page.goto("https://www.investopedia.com/simulator/portfolio", wait_until="networkidle")
+    page.goto("https://www.investopedia.com/simulator/portfolio")
     page.wait_for_selector("text=ACCOUNT VALUE", timeout=60000)
 
 
 def read_portfolio(page, pid):
     url = ("https://www.investopedia.com/simulator/portfolio" if pid is None else
            f"https://www.investopedia.com/simulator/games/user-portfolio?portfolio={pid}")
-    page.goto(url, wait_until="networkidle")
+    page.goto(url)
     page.wait_for_selector("text=ACCOUNT VALUE", timeout=60000)
     page.wait_for_timeout(2500)
     text = page.inner_text("body")
@@ -308,9 +318,20 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1366, "height": 900})
-        login(page)
-        read = {name: read_portfolio(page, pid) for name, pid in TEAMS.items()}
-        browser.close()
+        try:
+            login(page)
+            read = {name: read_portfolio(page, pid) for name, pid in TEAMS.items()}
+        except Exception:
+            page.screenshot(path="debug.png")
+            print("URL al fallar:", page.url.split("?")[0])
+            raise
+        finally:
+            browser.close()
+    if os.environ.get("DRY") == "1":
+        print("PRUEBA (no se guarda nada):")
+        for k, r in read.items():
+            print(" ", k, r[0], "| posiciones:", len(r[1]))
+        return 0
     iso = today.isoformat()
     if data["dates"][-1] != iso:
         data["dates"].append(iso)

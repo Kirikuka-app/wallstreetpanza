@@ -12,6 +12,10 @@ on:
         description: "Forzar aunque no sea día de bolsa (1 = sí)"
         required: false
         default: "0"
+      dry:
+        description: "Solo probar, sin guardar (1 = sí)"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -38,7 +42,15 @@ jobs:
           INVESTOPEDIA_EMAIL: ${{ secrets.INVESTOPEDIA_EMAIL }}
           INVESTOPEDIA_PASSWORD: ${{ secrets.INVESTOPEDIA_PASSWORD }}
           FORCE: ${{ github.event.inputs.force }}
+          DRY: ${{ github.event.inputs.dry }}
         run: python engine/update.py
+      - name: Captura si falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug
+          path: debug.png
+          if-no-files-found: ignore
       - name: Guardar cambios
         run: |
           git config user.name "wsp-bot"
